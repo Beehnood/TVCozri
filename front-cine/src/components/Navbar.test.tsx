@@ -21,7 +21,7 @@ describe("Navbar", () => {
 
   it("affiche les actions publiques sans token", () => {
     render(<Navbar />, { wrapper: MemoryRouter });
-    expect(screen.getByAltText("CineSpin")).toBeInTheDocument();
+    expect(screen.getByAltText("TVCozri")).toBeInTheDocument();
     expect(screen.getByText("Connexion")).toBeInTheDocument();
     expect(screen.getByText("Inscription")).toBeInTheDocument();
   });

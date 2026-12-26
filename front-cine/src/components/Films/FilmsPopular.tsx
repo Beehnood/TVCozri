@@ -1,3 +1,4 @@
+import { CATALOG_URL } from "../../config";
 import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
@@ -12,8 +13,6 @@ interface Filme {
   release_date: string;
 }
 
-const API_URL = import.meta.env.VITE_TMDB_BASE_URL;
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY; // Use environment variable or fallback
 
 export const FilmsPopular= () => {
   const [filmes, setFilmes] = useState<Filme[]>([]);
@@ -26,7 +25,7 @@ export const FilmsPopular= () => {
     const fetchFilmes = async () => {
       try {
         const response = await fetch(
-          `${API_URL}/discover/movie?api_key=${TMDB_API_KEY}&language=fr-FR` // Changed to now_playing for "Sorties du moment"
+          `${CATALOG_URL}/discover/movie?language=fr-FR`
         );
         const data = await response.json();
 

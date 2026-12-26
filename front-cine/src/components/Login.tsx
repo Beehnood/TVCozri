@@ -1,3 +1,4 @@
+import { AuthDialog } from "./AuthDialog";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "../App.css";
@@ -93,32 +94,18 @@ const Login = ({ isPage = false }: LoginProps) => {
       {!isPage && (
         <button
           onClick={handleOpen}
-          className="bg-[#242424] text-white tracking-wider w-24 h-8 text-md px-4 rounded-md hover:text-yellow-400 hover:shadow-yellow-200 transition-colors"
+          className="auth-trigger"
         >
           Connexion
         </button>
       )}
 
       {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-50">
-          <div className="bg-orange-100 text-[#242424] text-md tracking-wider p-8 rounded-lg shadow-md w-full max-w-md relative">
-            
-            {/* Bouton fermer en haut à droite */}
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label="Fermer la fenêtre de connexion"
-              className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center text-xl font-bold leading-none text-[#8B0000] "
-            >
-              ×
-            </button>
-
-            <h2 className="text-2xl font-bold mb-6 text-center">Connexion</h2>
-
+        <AuthDialog title="Connexion" onClose={handleClose}>
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium mb-2" htmlFor="email">
+                <label htmlFor="email">
                   Email
                 </label>
                 <input
@@ -127,7 +114,6 @@ const Login = ({ isPage = false }: LoginProps) => {
                   name="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 bg-orange-50 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Entrez votre email"
                   required
                 />
@@ -135,7 +121,7 @@ const Login = ({ isPage = false }: LoginProps) => {
 
               {/* Mot de passe */}
               <div>
-                <label className="block text-sm font-medium mb-2" htmlFor="password">
+                <label htmlFor="password">
                   Mot de passe
                 </label>
                 <input
@@ -144,31 +130,28 @@ const Login = ({ isPage = false }: LoginProps) => {
                   name="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 bg-orange-50 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Entrez votre mot de passe"
                   required
                 />
               </div>
 
               {/* Message d'erreur */}
-              {error && <p className="text-red-600 text-sm">{error}</p>}
+              {error && <p role="alert">{error}</p>}
 
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition-colors"
               >
                 Se connecter
               </button>
             </form>
 
-            <p className="mt-4 text-md tracking-wider text-center ">
+            <p className="auth-note">
               Pas encore de compte ?{" "}
-              <Link className="text-blue-600 hover:underline" to="/register">
+              <Link to="/register">
                 S'inscrire
               </Link>
             </p>
-          </div>
-        </div>
+        </AuthDialog>
       )}
     </>
   );

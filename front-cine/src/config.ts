@@ -5,3 +5,5 @@ export const API_BASE_URL = (
 ).replace(/\/$/, "");
 
 export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, "");
+
+export const CATALOG_URL = API_BASE_URL + "/tmdb";

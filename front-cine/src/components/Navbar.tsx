@@ -23,7 +23,7 @@ export const Navbar = () => {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex h-14 w-14 items-center sm:h-16 sm:w-16">
           <Link to="/">
-            <img src={`${assetBaseUrl}Logo-rouge.png`} alt="CineSpin" />
+            <img src={`${assetBaseUrl}Refined TVCozri Logo on Black-1.png`} alt="TVCozri" />
           </Link>
         </div>
 

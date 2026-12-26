@@ -1,5 +1,9 @@
 framework:
     rate_limiter:
+        catalog:
+            policy: 'sliding_window'
+            limit: 120
+            interval: '1 minute'
         login_limiter:
             policy: 'fixed_window'
             limit: 5

@@ -43,7 +43,7 @@ class FilmController extends AbstractController
 
             return new JsonResponse($movies);
         } catch (\Exception $e) {
-            $logger->error('Erreur TMDB : ' . $e->getMessage());
+            $logger->error('Service TMDB indisponible.');
             return new JsonResponse(['error' => 'Erreur TMDB'], 500);
         }
     }
@@ -68,7 +68,7 @@ class FilmController extends AbstractController
             return new JsonResponse($movies);
         } catch (\Exception $e) {
             $logger->error('Erreur lors de la récupération des films.', [
-                'error' => $e->getMessage(),
+                'error' => 'Service TMDB indisponible.',
                 'trace' => $e->getTraceAsString(),
             ]);
             return new JsonResponse(['error' => 'Erreur lors de la récupération des films'], 500);
@@ -102,7 +102,7 @@ class FilmController extends AbstractController
             return new JsonResponse($movies);
         } catch (\Exception $e) {
             $logger->error('Erreur lors de la récupération des films par genre.', [
-                'error' => $e->getMessage(),
+                'error' => 'Service TMDB indisponible.',
                 'trace' => $e->getTraceAsString(),
             ]);
             return new JsonResponse(['error' => 'Erreur serveur'], 500);
@@ -129,7 +129,7 @@ class FilmController extends AbstractController
             return new JsonResponse($genres);
         } catch (\Exception $e) {
             $logger->error('Erreur lors de la récupération des genres.', [
-                'error' => $e->getMessage(),
+                'error' => 'Service TMDB indisponible.',
                 'trace' => $e->getTraceAsString(),
             ]);
             return new JsonResponse(['error' => 'Erreur serveur'], 500);
@@ -157,7 +157,7 @@ class FilmController extends AbstractController
             ]);
         } catch (\Exception $e) {
             $logger->error('Erreur lors de la récupération du film.', [
-                'error' => $e->getMessage(),
+                'error' => 'Service TMDB indisponible.',
                 'trace' => $e->getTraceAsString(),
             ]);
             return new JsonResponse(['error' => 'Erreur lors de la récupération du film'], 500);
@@ -185,7 +185,7 @@ class FilmController extends AbstractController
             ]);
         } catch (\Exception $e) {
             $logger->error('Erreur lors de la récupération du film.', [
-                'error' => $e->getMessage(),
+                'error' => 'Service TMDB indisponible.',
                 'trace' => $e->getTraceAsString(),
             ]);
             return new JsonResponse(['error' => 'Erreur lors de la récupération du film'], 500);
@@ -201,7 +201,7 @@ class FilmController extends AbstractController
             return new JsonResponse($providers);
         } catch (\Exception $e) {
             return new JsonResponse(
-                ['error' => 'Erreur TMDB: ' . $e->getMessage()],
+                ['error' => 'Service TMDB indisponible.'],
                 Res::HTTP_SERVICE_UNAVAILABLE
             );
         }

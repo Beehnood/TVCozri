@@ -15,3 +15,8 @@ lexik_jwt_authentication:
         enabled: true
     # encoder:
     #     service: lexik_jwt_authentication.encoder.lcobucci
+
+when@test:
+    lexik_jwt_authentication:
+        secret_key: '%env(TEST_JWT_PRIVATE_KEY)%'
+        public_key: '%env(TEST_JWT_PUBLIC_KEY)%'

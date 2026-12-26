@@ -2,6 +2,7 @@ FROM dunglas/frankenphp:php8.4
 
 ENV APP_DEBUG=0
 ENV APP_ENV=prod
+ENV LOCK_DSN=flock
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 WORKDIR /app
@@ -21,8 +22,7 @@ RUN APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interactio
 
 COPY . .
 
-RUN APP_ENV=prod APP_DEBUG=0 php bin/console cache:clear
+# Only warm Symfony after the runtime secrets and signing files are available.
+RUN touch .env && composer dump-autoload --no-dev --optimize --no-scripts
 
-RUN composer dump-autoload --optimize
-
-CMD ["sh", "-c", "APP_ENV=prod APP_DEBUG=0 SERVER_NAME=:${PORT:-8080} frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+CMD ["sh", "bin/start-railway.sh"]

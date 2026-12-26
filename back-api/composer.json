@@ -1,4 +1,6 @@
 {
+    "name": "tvcozri/back-api",
+    "description": "API Symfony de TVCozri",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",

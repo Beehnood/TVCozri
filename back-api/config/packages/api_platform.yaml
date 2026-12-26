@@ -1,5 +1,5 @@
 api_platform:
-    title: 'MyDigiProjet API'
+    title: 'TVCozri API'
     version: '1.0.0'
     enable_entrypoint: true
     enable_docs: true

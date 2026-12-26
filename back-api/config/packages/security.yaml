@@ -38,7 +38,7 @@ security:
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }
         - { path: ^/api/test, roles: PUBLIC_ACCESS }
         - { path: ^/api/movies, roles: PUBLIC_ACCESS }
-        - { path: ^/api/randomize, roles: PUBLIC_ACCESS }
+        - { path: ^/api/randomize$, roles: ROLE_USER, methods: [GET] }
 
         # --- Blogs ---
         - { path: ^/api/blogs$, roles: PUBLIC_ACCESS, methods: [GET] }

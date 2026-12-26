@@ -14,8 +14,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class TMDBClient
 {
-    private HttpClientInterface $client;
-    private $httpClient;
+    private HttpClientInterface $httpClient;
     private $apiKey;
     private $baseUrl;
 
@@ -23,9 +22,44 @@ class TMDBClient
     {
         $this->httpClient = $httpClient;
         $this->apiKey = $tmdbApiKey;
-        $this->baseUrl = $tmdbBaseUrl;
+        $this->baseUrl = rtrim($tmdbBaseUrl, '/');
     
        
+    }
+
+    public function catalog(string $route, array $params): array
+    {
+        if ($route === 'movie/popular') {
+            return $this->fetchPopularMovies();
+        }
+        if ($route === 'genre/movie/list') {
+            return $this->fetchGenres();
+        }
+        if ($route === 'discover/movie' && empty($params['with_genres'])) {
+            return $this->fetchMovies();
+        }
+
+        $query = ['api_key' => $this->apiKey, 'language' => 'fr-FR'];
+        if ($route === 'search/movie') {
+            $query['query'] = $params['query'];
+        } elseif ($route === 'discover/movie') {
+            $query['with_genres'] = $params['with_genres'];
+        } elseif ($route === 'movie/now_playing' && ($params['region'] ?? '') === 'FR') {
+            $query['region'] = 'FR';
+        } elseif (preg_match('~^movie/[0-9]+/videos$~D', $route)) {
+            if (($params['language'] ?? '') === 'en-US') {
+                $query['language'] = 'en-US';
+            }
+        } elseif (preg_match('~^movie/[0-9]+$~D', $route)) {
+            $query['append_to_response'] = 'credits,watch/providers';
+        } elseif (!in_array($route, ['movie/now_playing', 'movie/top_rated', 'tv/popular'], true)) {
+            throw new \InvalidArgumentException('Unsupported catalog request.');
+        }
+
+        return $this->httpClient->request('GET', $this->baseUrl.'/'.$route, [
+            'query' => $query,
+            'timeout' => 10,
+        ])->toArray();
     }
 
     public function fetchConfiguration(): array
@@ -142,9 +176,7 @@ class TMDBClient
 
     public function fetchMovieProviders(int $movieId): array
     {
-        $url = "https://api.themoviedb.org/3/movie/{$movieId}/watch/providers";
-
-        $response = $this->client->request('GET', $url, [
+        $response = $this->httpClient->request('GET', $this->baseUrl."/movie/{$movieId}/watch/providers", [
             'query' => ['api_key' => $this->apiKey]
         ]);
 

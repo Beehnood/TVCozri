@@ -4,21 +4,9 @@ namespace App\Tests\Controller;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-class AuthControllerTest extends WebTestCase
+class AuthControllerTest extends IsolatedWebTestCase
 {
-    private $client;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        static::ensureKernelShutdown();
-        $this->client = static::createClient();
-        $this->resetDatabase();
-    }
-
     public function testSuccessfulLoginReturnsJwtToken(): void
     {
         $this->createTestUser();
@@ -148,19 +136,5 @@ class AuthControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(401);
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertSame('Non authentifié', $response['error']);
-    }
-
-    private function resetDatabase(): void
-    {
-        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-
-        if ($metadata === []) {
-            return;
-        }
-
-        $schemaTool = new SchemaTool($entityManager);
-        $schemaTool->dropDatabase();
-        $schemaTool->createSchema($metadata);
     }
 }
