@@ -1,3 +1,4 @@
+import { CATALOG_URL } from "../../config";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 
@@ -7,23 +8,29 @@ export const FilmProduit = () => {
   const [providers, setProviders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const API_URL = import.meta.env.VITE_TMDB_BASE_URL;
-  const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-
   useEffect(() => {
+    let active = true;
+    setLoading(true);
     const fetchFilm = async () => {
-      const res = await fetch(
-        `${API_URL}/movie/${id}?api_key=${API_KEY}&language=fr-FR&append_to_response=credits,watch/providers`
-      );
-      const data = await res.json();
-      setFilm(data);
-      setProviders(data.watch?.providers?.results?.FR?.flatrate || []);
-      setLoading(false);
+      try {
+        const res = await fetch(`${CATALOG_URL}/movie/${id}?language=fr-FR`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!active) return;
+        setFilm(data);
+        const availability = data["watch/providers"] ?? data.watch?.providers;
+        setProviders(availability?.results?.FR?.flatrate ?? []);
+      } catch {
+        if (active) setFilm(null);
+      } finally {
+        if (active) setLoading(false);
+      }
     };
     fetchFilm();
+    return () => { active = false; };
   }, [id]);
 
-  if (loading || !film) return <div className="min-h-screen bg-black/35 text-white flex items-center justify-center">Chargement...</div>;
+  if (loading || !film) return <div className="min-h-screen bg-black/35 text-white flex items-center justify-center">{loading ? "Chargement..." : "Fiche du film indisponible."}</div>;
 
   const year = new Date(film.release_date).getFullYear();
   const duration = `${Math.floor(film.runtime / 60)}h ${film.runtime % 60}min`;
@@ -102,7 +109,7 @@ export const FilmProduit = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 bg-black/35">
         <h2 className="text-2xl sm:text-3xl font-bold mb-8">Distribution</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {film.credits.cast.slice(0, 5).map((actor: any) => (
+          {(film.credits?.cast ?? []).slice(0, 5).map((actor: any) => (
             <div key={actor.id} className="text-center">
               <img
                 src={

@@ -1,6 +1,10 @@
-# CineSpin
+# TVCozri
 
-CineSpin est une application web full-stack dédiée à la découverte de films. Le projet combine une API Symfony avec un frontend React pour permettre aux utilisateurs de consulter des films issus de TMDB, gérer leur compte, sauvegarder des films dans leur espace personnel et lire ou publier des articles de blog.
+TVCozri est une application de découverte de films. On peut parcourir les films du moment, consulter une fiche, laisser le hasard choisir un film et enregistrer ses découvertes dans une collection personnelle.
+
+## Évolution envisagée
+
+TVCozri a vocation à devenir un réseau social consacré aux films et aux séries. Le catalogue de séries, le partage de recommandations et les discussions entre passionnés font partie des pistes envisagées. Ces fonctions sociales ne sont pas encore disponibles.
 
 ## Aperçu du Projet
 
@@ -11,7 +15,7 @@ Le dépôt contient deux applications principales :
 
 Le backend centralise l’authentification, les utilisateurs, les blogs, les films sauvegardés et certains appels vers TMDB. Le frontend consomme l’API Symfony et utilise aussi TMDB directement pour certaines vues de catalogue.
 
-## Fonctionnalités
+## Fonctionnalités disponibles
 
 ### Authentification et Utilisateurs
 
@@ -53,7 +57,7 @@ Le backend centralise l’authentification, les utilisateurs, les blogs, les fil
 
 ### Backend
 
-- PHP `>= 8.2`
+- PHP `>= 8.2 < 8.5` hors dépendances de développement
 - Symfony `7.2`
 - API Platform `4`
 - Doctrine ORM
@@ -80,7 +84,7 @@ Le backend centralise l’authentification, les utilisateurs, les blogs, les fil
 ### Services Externes
 
 - TMDB API v3
-- Base de données MySQL ou PostgreSQL selon la configuration locale
+- MySQL pour l’installation locale
 
 ## Structure du Dépôt
 
@@ -122,134 +126,70 @@ Le backend centralise l’authentification, les utilisateurs, les blogs, les fil
     └── Dockerfile
 ```
 
-## Prérequis
+## Installation locale
 
-- PHP `>= 8.2`
-- Composer
-- Symfony CLI
-- Node.js `>= 18`
-- npm
-- MySQL 8 ou PostgreSQL 16
-- Une clé API TMDB
+Les commandes de chaque section partent de la racine du dépôt. Le nom du dossier parent est libre. Les deux applications restent dans `back-api/` et `front-cine/`.
 
-## Configuration
+### Prérequis
 
-### Backend
+- PHP 8.3 ou 8.4 pour installer les dépendances de développement, dont PHPUnit 12. Prévoir PDO MySQL, PDO SQLite pour les tests et OpenSSL.
+- Composer 2, MySQL et la CLI Symfony pour le serveur local.
+- Node.js 24.3.0 selon `front-cine/.nvmrc` et npm.
+- Accès à TMDB. Le client Redis est configuré pour un serveur local sur le port 6379.
 
-Créer un fichier d’environnement local :
+### API Symfony
 
-```bash
-cd back-api
-cp .env .env.local
-```
-
-Exemple de variables importantes :
-
-```dotenv
-APP_ENV=dev
-DATABASE_URL="mysql://root:password@127.0.0.1:3306/MyDigiPro?serverVersion=8.0.32&charset=utf8mb4"
-TMDB_API_KEY="************"
-TMDB_BASE_URL="https://api.themoviedb.org/3"
-CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
-JWT_SECRET_KEY=%kernel.project_dir%/config/jwt/private.pem
-JWT_PUBLIC_KEY=%kernel.project_dir%/config/jwt/public.pem
-JWT_PASSPHRASE=***********
-```
-
-Générer les clés JWT si elles ne sont pas encore présentes :
-
-```bash
-php bin/console lexik:jwt:generate-keypair
-```
-
-### Frontend
-
-L’URL de l’API Symfony est définie dans `front-cine/src/config.ts` :
-
-```ts
-export const API_BASE_URL = "http://localhost:8000/api";
-```
-
-Certaines pages utilisent TMDB directement. Créer ou vérifier le fichier `front-cine/.env` :
-
-```dotenv
-VITE_TMDB_API_KEY="***********"
-VITE_TMDB_BASE_URL="https://api.themoviedb.org/3"
-```
-
-Les valeurs sensibles doivent rester locales. Ne pas publier de vraies clés API, mots de passe ou passphrases JWT.
-
-## Installation
-
-### 1. Installer le Backend
+1. Créez `back-api/.env.local` avec vos propres paramètres de développement. Configurez `APP_ENV` en mode `dev`, `APP_SECRET`, `DATABASE_URL`, `JWT_PASSPHRASE`, `TMDB_API_KEY` et `TMDB_BASE_URL`. Utilisez un compte MySQL dédié et une base locale vide. Le nom technique historique `MyDigiPro` reste compatible avec la configuration existante.
+2. Installez les dépendances verrouillées.
 
 ```bash
 cd back-api
 composer install
-php bin/console doctrine:database:create
+```
+
+3. Utilisez une paire de clés JWT propre à votre environnement. Des clés sont actuellement suivies dans `back-api/config/jwt/`. Écartez-les dans votre copie locale avant de générer la paire de développement. Ne publiez jamais la clé privée. Dans le même terminal, une fois les deux emplacements libres, lancez la génération puis vérifiez la configuration.
+
+```bash
+php bin/console lexik:jwt:generate-keypair
+php bin/console lint:yaml config
+php bin/console lint:twig templates
+```
+
+4. Vérifiez la cible de Doctrine avant toute écriture. Pour une nouvelle installation uniquement, créez la base si elle n’existe pas et appliquez les migrations depuis `back-api/`. Si votre compte ne dispose pas du droit de création, faites provisionner la base et passez directement aux migrations.
+
+```bash
+php bin/console doctrine:database:create --if-not-exists
 php bin/console doctrine:migrations:migrate
+symfony server:start --no-tls --port=8000
 ```
 
-Optionnel, charger les fixtures :
+L’API locale est accessible sous `http://localhost:8000/api`. Laissez ce terminal ouvert. Le chargement des fixtures peut purger des données et reste facultatif.
 
-```bash
-php bin/console doctrine:fixtures:load
-```
+### Interface React
 
-### 2. Installer le Frontend
+Dans un second terminal, créez `front-cine/.env.local` à partir de `front-cine/.env.example`. Renseignez les trois paramètres suivants.
 
-```bash
-cd front-cine
-npm install
-```
-
-## Lancement en Développement
-
-Lancer l’API Symfony :
-
-```bash
-cd back-api
-symfony server:start --port=8000
-```
-
-Lancer le frontend Vite :
+| Variable | Usage |
+| --- | --- |
+| `VITE_API_BASE_URL` | URL de Symfony avec le suffixe `/api`. Par défaut, `http://localhost:8000/api`. |
+| `VITE_TMDB_BASE_URL` | URL de base de l’API TMDB v3 |
+| `VITE_TMDB_API_KEY` | Clé utilisée par les vues qui interrogent directement TMDB. Elle est visible dans le navigateur. |
 
 ```bash
 cd front-cine
+npm ci
 npm run dev
 ```
 
-URLs locales :
+Ouvrez l’adresse indiquée par Vite. Redémarrez Vite après une modification des variables locales.
 
-- Frontend : `http://localhost:5173`
-- API : `http://localhost:8000`
-- Documentation API Platform : `http://localhost:8000/api/docs`
+## Vérifications et commandes utiles
 
-## Commandes Utiles
+Depuis `front-cine/`, exécutez `npm test -- --run` pour une passe de Vitest, `npm run build` pour produire `dist/` et `npm run preview` pour vérifier le résultat. Les scripts `npm run lint`, `npm run typecheck` et `npm run test:coverage` sont aussi disponibles.
 
-### Backend
+Depuis `back-api/`, utilisez `composer validate` et `php bin/console debug:config api_platform title`. Les commandes `app:import:film` et `app:import:popular-films` de la console Symfony écrivent dans la base configurée.
 
-```bash
-cd back-api
-php bin/console cache:clear
-php bin/console doctrine:migrations:migrate
-php bin/console app:import:film 550
-php bin/console app:import:popular-films
-php bin/phpunit
-```
-
-### Frontend
-
-```bash
-cd front-cine
-npm run dev
-npm run build
-npm run preview
-npm run test
-npm run test:coverage
-npm run lint
-npm run typecheck
-```
+**Attention aux tests backend.** Les tests de contrôleurs appellent `dropDatabase()`. Le fichier `back-api/phpunit.dist.xml` prévoit SQLite, tandis que `back-api/.env.test` contient des paramètres MySQL. Avant de lancer `php bin/phpunit` depuis `back-api/`, isolez la suite sans accès aux bases persistantes et vérifiez que la connexion Doctrine effective utilise `pdo_sqlite` avec un fichier temporaire dédié. Le seul choix de l’environnement `test` ne garantit pas cette isolation.
 
 ## Routes API Principales
 
@@ -294,55 +234,10 @@ npm run typecheck
 - `DELETE /api/users/{id}` : supprimer un utilisateur.
 - `GET /api/admin/secret` : route réservée au rôle administrateur.
 
-## Tests et Qualité
-
-Backend :
-
-```bash
-cd back-api
-php bin/phpunit
-```
-
-Frontend :
-
-```bash
-cd front-cine
-npm run test
-npm run test:coverage
-npm run lint
-npm run typecheck
-```
-
-Le dossier `front-cine/coverage` contient les rapports de couverture générés par Vitest.
-
 ## Docker
 
-Une configuration Docker est disponible dans `docker/compose.yml`.
+La configuration `docker/compose.yml` regroupe PHP, MySQL et phpMyAdmin. Vérifiez les chemins de volumes et les ports propres à votre machine avant de la lancer. Le fichier `back-api/compose.yaml` est une configuration distincte pour PostgreSQL. Les migrations de l’installation décrite ici ciblent MySQL.
 
-Services exposés :
+## Gestion des secrets
 
-- Application PHP : `http://localhost:8082`
-- phpMyAdmin : `http://localhost:8081`
-- MySQL : port `3306`
-
-Lancement :
-
-```bash
-docker compose -f docker/compose.yml up -d
-```
-
-Symfony fournit aussi un fichier `back-api/compose.yaml` pour lancer une base PostgreSQL de développement si le projet est configuré avec PostgreSQL.
-
-## Notes pour GitHub
-
-- Le README racine documente le projet complet : backend, frontend, configuration, tests et Docker.
-- Le fichier `front-cine/README.md` vient du template Vite et peut rester comme documentation spécifique au frontend ou être remplacé plus tard par une documentation React dédiée.
-- Les rapports `coverage` sont générés automatiquement et ne sont pas nécessaires pour comprendre l’installation du projet.
-- Les fichiers `.env.local` doivent rester privés.
-
-## Sécurité
-
-- Ne jamais commiter de vraies clés TMDB.
-- Ne jamais commiter de passphrase JWT réelle.
-- Ne jamais commiter de mot de passe de base de données.
-- Restreindre `CORS_ALLOW_ORIGIN` aux domaines autorisés en production.
+Réservez les identifiants MySQL et les secrets de signature au serveur. Utilisez des fichiers locaux ignorés par Git en développement et un gestionnaire de secrets en déploiement. Les fichiers déjà suivis doivent être assainis avant diffusion. Toute variable `VITE_*` utilisée par l’interface est publique, même si sa valeur provient d’un fichier ignoré.

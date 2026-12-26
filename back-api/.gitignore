@@ -10,11 +10,13 @@
 ###< symfony/framework-bundle ###
 
 ###> lexik/jwt-authentication-bundle ###
-/config/jwt/*.pem
+# Include atomic write leftovers and any local key exports.
+/config/jwt/
 ###< lexik/jwt-authentication-bundle ###
 
 ###> phpunit/phpunit ###
 /phpunit.xml
 /.phpunit.cache/
 /.phpunit.result.cache
+/result.txt
 ###< phpunit/phpunit ###

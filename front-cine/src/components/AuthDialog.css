@@ -1,0 +1,101 @@
+body:has(.auth-card[open]) {
+  overflow: hidden;
+}
+.auth-card::backdrop {
+  background: rgb(5 4 20 / 76%);
+  backdrop-filter: blur(9px);
+}
+.auth-card {
+  color-scheme: dark;
+  color: white;
+  font: 1rem/1.45 system-ui, sans-serif;
+  background: radial-gradient(ellipse at top left, #34327f, transparent 56%), #100f2a;
+  border: 1px solid #625ca2;
+  border-radius: 24px;
+  box-shadow: 0 24px 80px #0009;
+  width: min(440px, 92vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: clamp(20px, 5vw, 36px);
+}
+.auth-wide {
+  width: min(620px, 92vw);
+}
+.auth-card h2 {
+  margin: 0 40px 24px 0;
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.auth-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff10;
+  border: 1px solid #ffffff40;
+}
+.auth-card label, .auth-card legend {
+  display: block;
+  font-size: .9rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.auth-card :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  background: #0b0a1e;
+  color: white;
+  border: 1px solid #585481;
+  border-radius: 12px;
+}
+.auth-card input::placeholder {
+  color: #a7a5c1;
+}
+.auth-card :focus-visible {
+  outline: 2px solid #aba7ff;
+  outline-offset: 3px;
+}
+.auth-card button, .auth-trigger, .auth-card select {
+  cursor: pointer;
+}
+.auth-card button[type=submit], .auth-trigger {
+  border-radius: 24px;
+  background: #5b50dc;
+  border: 1px solid #aba7ff;
+  padding: 12px 18px;
+  color: white;
+  font-weight: 600;
+}
+.auth-card button[type=submit] {
+  width: 100%;
+}
+.auth-card button:hover, .auth-trigger:hover {
+  filter: brightness(1.2);
+}
+.auth-card .auth-close:hover {
+  background: #ffffff24;
+}
+.auth-note {
+  color: #cccbe3;
+  font-size: .875rem;
+  text-align: center;
+  margin-top: 18px;
+}
+.auth-note a {
+  color: #bab7ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.auth-note a:hover {
+  color: white;
+}
+.auth-card [role=alert] {
+  color: #ffb6c1;
+  font-size: .9rem;
+}

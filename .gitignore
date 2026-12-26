@@ -1,0 +1,35 @@
+# Local configuration and environment overrides
+.env
+.env.*
+!/back-api/.env
+!/back-api/.env.dev
+!/back-api/.env.test
+!.env.example
+!.env.*.example
+.env.local.php
+*.local
+/.railway/
+/.vercel/
+
+# Signing keys and local credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.pem.*
+*.key.*
+/back-api/config/secrets/*/*.decrypt.private.php
+.auth.json
+auth.json
+
+# Logs, local databases and operating system files
+*.log
+*.log.*
+*_log.txt
+*.sqlite
+*.sqlite3
+.DS_Store
+
+*.tsbuildinfo
+/back-api/result.txt

@@ -1,15 +1,7 @@
 import { useState } from "react";
-import axios from "axios";
+import { useDraw } from "../service/useDraw";
 import { FilmIcon, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../service/Http-service";
-
-type Movie = {
-  id: number;
-  title: string;
-  poster_path: string | null;
-};
-
 const PROVIDERS = [
   { id: 8, name: "Netflix" },
   { id: 9, name: "Prime Video" },
@@ -18,9 +10,7 @@ const PROVIDERS = [
 ];
 
 export default function Randomizer() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { movie, loading, disabled, status, draw } = useDraw();
   const [selectedProviders, setSelectedProviders] = useState<number[]>([]);
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
@@ -36,27 +26,7 @@ export default function Randomizer() {
     );
   };
 
-  const randomize = async () => {
-    if (loading || movies.length >= 3) return;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const params: { providers?: string } = {};
-      if (selectedProviders.length) {
-        params.providers = selectedProviders.join(",");
-      }
-      // optionnel : params.region = 'FR'; params.monetization = 'flatrate';
-
-      const res = await api.get<Movie>("/randomize", { params });
-      setMovies((previous) => [...previous, res.data]);
-    } catch (e: unknown) {
-      setError(axios.isAxiosError(e) ? e.response?.data?.error || "Erreur pendant le tirage." : "Erreur pendant le tirage.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const randomize = () => draw(selectedProviders.length ? { providers: selectedProviders.join(",") } : {});
 
   return (
     <>
@@ -76,9 +46,9 @@ export default function Randomizer() {
               Randomizer
             </h2>
 
-            {error && (
-              <p className="text-red-400 text-center mb-4 animate-pulse">
-                {error}
+            {status && (
+              <p className="text-center mb-4">
+                {status}
               </p>
             )}
 
@@ -111,13 +81,10 @@ export default function Randomizer() {
                   <span className="sr-only">Tirage en cours</span>
                 </div>
               )}
-              <div className="grid grid-cols-3 gap-3 sm:gap-6">
-                {Array.from({ length: 3 }, (_, index) => {
-                  const movie = movies[index];
-                  return movie ? (
+              <div className="max-w-48 mx-auto">
+                {movie ? (
                     <button
                       type="button"
-                      key={`movie-${index}-${movie.id}`}
                       disabled={loading}
                       aria-label={`Choisir ${movie.title}`}
                       onClick={() => {
@@ -143,14 +110,12 @@ export default function Randomizer() {
                     </button>
                   ) : (
                     <div
-                      key={`placeholder-${index}`}
-                      aria-label={`Emplacement film ${index + 1}`}
+                      aria-label="Emplacement film"
                       className="aspect-[2/3] flex items-center justify-center bg-black/30 border border-white/10 rounded-xl"
                     >
                       <FilmIcon aria-hidden="true" className="w-10 h-10 sm:w-16 sm:h-16 text-white opacity-80" />
                     </div>
-                  );
-                })}
+                )}
               </div>
             </div>
             {/* BTNS */}
@@ -159,9 +124,9 @@ export default function Randomizer() {
                 <button
                   onClick={randomize}
                   className=" bg-orange-100 hover:bg-yellow-400 text-black font-bold px-8 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 disabled:bg-gray-500 disabled:cursor-not-allowed"
-                  disabled={loading || movies.length >= 3}
+                  disabled={disabled}
                 >
-                  {movies.length >= 3 ? "Les 3 films sont proposés" : "🎲 Lancer le tirage"}
+                  🎲 Lancer le tirage
                 </button>
               </div>
               <div className="flex items-center">

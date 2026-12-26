@@ -28,7 +28,7 @@ COPY . .
 
 # Étape 7 : Installation des dépendances backend
 WORKDIR /var/www/html/back-api
-RUN composer install --optimize-autoloader
+RUN touch .env && composer install --optimize-autoloader
 
 # Étape 8 : Build du frontend React
 WORKDIR /var/www/html/front-cine

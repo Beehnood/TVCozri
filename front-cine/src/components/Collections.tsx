@@ -1,3 +1,4 @@
+import { CATALOG_URL } from "../config";
 import React, { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Scrollbar, A11y } from "swiper/modules";
@@ -18,8 +19,6 @@ interface Genre {
   name: string;
 }
 
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-const API_URL = import.meta.env.VITE_TMDB_BASE_URL ; 
 
 const Collection: React.FC = () => {
   const [filmsByGenre, setFilmsByGenre] = useState<Record<string, Movie[]>>({});
@@ -29,7 +28,7 @@ const Collection: React.FC = () => {
     const fetchGenresAndMovies = async () => {
       try {
         const genreRes = await fetch(
-          `${API_URL}/genre/movie/list?api_key=${TMDB_API_KEY}&language=fr-FR`
+          `${CATALOG_URL}/genre/movie/list?language=fr-FR`
         );
         const genreData = await genreRes.json();
         const genres: Genre[] = genreData.genres;
@@ -38,7 +37,7 @@ const Collection: React.FC = () => {
 
         for (const genre of genres) {
           const movieRes = await fetch(
-            `${API_URL}/discover/movie?api_key=${TMDB_API_KEY}&with_genres=${genre.id}&language=fr-FR`
+            `${CATALOG_URL}/discover/movie?with_genres=${genre.id}&language=fr-FR`
           );
           const movieData = await movieRes.json();
           genreMovies[genre.name] = movieData.results.slice(0, 15); // Limit to 15 films per genre
