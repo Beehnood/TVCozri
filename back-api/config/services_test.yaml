@@ -1,0 +1,7 @@
+services:
+    # CI runs the backend independently. Exercise the split-host fallback with MockHttpClient.
+    App\Controller\SeoEntryController:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $projectDir: '%kernel.cache_dir%/isolated-backend'

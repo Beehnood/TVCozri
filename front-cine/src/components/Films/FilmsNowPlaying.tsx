@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
-import { useNavigate } from "react-router-dom";
-import { FilmProduit } from "./FilmProduit";
+import { Link } from "react-router-dom";
+import { detailPath } from "../../seo";
 
 interface Filme {
   id: number;
@@ -18,8 +18,6 @@ export const FilmsNowPlaying = () => {
   const [filmes, setFilmes] = useState<Filme[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedFilm, setSelectedFilm] = useState<Filme | null>(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchFilmes = async () => {
@@ -43,38 +41,6 @@ export const FilmsNowPlaying = () => {
 
     fetchFilmes();
   }, []);
-
-  if (selectedFilm) {
-    return (
-      <div className="h-screen bg-black/35 flex items-center justify-center">
-        <div className="bg-gray-800 p-6 rounded-lg shadow-lg text-white">
-          <h2 className="text-2xl font-bold mb-4">{selectedFilm.title}</h2>
-          <img
-            src={
-              selectedFilm.poster_path
-                ? `https://image.tmdb.org/t/p/w500${selectedFilm.poster_path}`
-                : "https://via.placeholder.com/250x375?text=Image+non+disponible"
-            }
-            alt={selectedFilm.title}
-            className="w-full h-[240px] object-cover mb-4"
-          />
-          <p className="text-xl text-gray-400">
-            {new Date(selectedFilm.release_date).toLocaleDateString("fr-FR", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </p>
-          <button
-            onClick={() => setSelectedFilm(null)}
-            className="mt-4 bg-yellow-400 text-black px-4 py-2 rounded hover:bg-yellow-500 transition-colors"
-          >
-            Retour
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   if (loading)
     return (
@@ -113,22 +79,17 @@ export const FilmsNowPlaying = () => {
           className="w-full"
         >
           {filmes.length > 0 ? (
-            filmes.map((filme) => (
-              <SwiperSlide
-                key={filme.id}
-                 onClick={() => navigate(`/film/${filme.id}`)
-                 
-                } 
-                
-              >
+            filmes.map((filme, index) => (
+              <SwiperSlide key={filme.id}>
+                <Link className="block" to={detailPath("film", filme.id, filme.title)}>
                 <div className="rounded-lg overflow-hidden shadow-lg hover:scale-105 transition-transform duration-300">
-                  <img
+                  <img width={500} height={750} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"}
                     src={
                       filme.poster_path
                         ? `https://image.tmdb.org/t/p/w500${filme.poster_path}`
-                        : "https://via.placeholder.com/250x375?text=Image+non+disponible"
+                        : "/Refined%20TVCozri%20Logo%20on%20Black-1.png"
                     }
-                    alt={filme.title}
+                    alt={"Affiche du film " + filme.title}
                     className="w-full h-[240px] object-cover"
                   />
                 </div>
@@ -142,6 +103,7 @@ export const FilmsNowPlaying = () => {
                     day: "numeric",
                   })}
                 </p>
+                </Link>
               </SwiperSlide>
             ))
           ) : (

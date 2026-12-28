@@ -1,0 +1,10 @@
+{
+  "routes": [
+    { "src": "^/index\\.html$", "status": 301, "headers": { "Location": "/" } },
+    { "src": "^/$", "dest": "https://mydigipro-production.up.railway.app/web-entry" },
+    { "src": "^/app-shell\\.html$", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-cache" }, "continue": true },
+    { "handle": "filesystem" },
+    { "src": "^/(?:assets/.*|app-shell\\.html)$", "status": 404 },
+    { "src": "^/(.*)$", "dest": "https://mydigipro-production.up.railway.app/$1" }
+  ]
+}

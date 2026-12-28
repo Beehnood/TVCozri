@@ -97,9 +97,9 @@ function EditBlogPage() {
   return (
     <div className="min-h-screen bg-black/35 py-8 text-black w-full">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl text-orange-100 text-center font-bold mb-8">
+        <h1 className="text-2xl text-orange-100 text-center font-bold mb-8">
           Edit Blog Post
-        </h2>
+        </h1>
 
         <form
           onSubmit={handleSubmit}
@@ -153,7 +153,7 @@ function EditBlogPage() {
             {formData.image && (
               <img
                 src={formData.image}
-                alt="Preview"
+                width={160} height={160} alt="Aperçu de l’illustration"
                 className="mt-4 w-40 h-40 object-cover rounded"
               />
             )}

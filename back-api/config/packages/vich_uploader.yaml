@@ -1,5 +1,6 @@
 vich_uploader:
     db_driver: orm
+    form: false
     mappings:
         blog_images:
             uri_prefix: /uploads/blogs

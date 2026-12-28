@@ -15,7 +15,8 @@ export const Navbar = () => {
     { to: "/collection", label: "Collection" },
     { to: "/blogs", label: "Blogs" },
     { to: "/films", label: "Films" },
-    { to: "/collection", label: "Boutique" },
+    { to: "/series", label: "Séries" },
+    ...(token ? [{ to: "/collection", label: "Boutique" }] : []),
   ];
 
   return (
@@ -23,7 +24,7 @@ export const Navbar = () => {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex h-14 w-14 items-center sm:h-16 sm:w-16">
           <Link to="/">
-            <img src={`${assetBaseUrl}Refined TVCozri Logo on Black-1.png`} alt="TVCozri" />
+            <img width={1671} height={941} loading="eager" src={`${assetBaseUrl}Refined TVCozri Logo on Black-1.png`} alt="TVCozri" />
           </Link>
         </div>
 
@@ -38,9 +39,8 @@ export const Navbar = () => {
         </button>
 
         <div className="hidden items-center md:flex">
-          <ul className="flex gap-5 text-xl lg:gap-8 lg:text-2xl xl:text-3xl">
-            {token &&
-              navLinks.map((link) => (
+          <ul className="flex gap-2 text-sm lg:gap-4 lg:text-lg xl:gap-8 xl:text-2xl">
+            {navLinks.map((link) => (
                 <li
                   key={`${link.to}-${link.label}`}
                   className="flex text-orange-100 hover:text-yellow-400"
@@ -142,7 +142,6 @@ export const Navbar = () => {
 
       {isMenuOpen && (
         <div className="border-t border-orange-100/20 px-4 pb-4 md:hidden">
-          {token && (
             <ul className="space-y-3 py-4 text-xl">
               {navLinks.map((link) => (
                 <li key={`${link.to}-${link.label}-mobile`}>
@@ -156,7 +155,6 @@ export const Navbar = () => {
                 </li>
               ))}
             </ul>
-          )}
 
           <div className="flex flex-wrap items-center gap-3">
             {token ? (

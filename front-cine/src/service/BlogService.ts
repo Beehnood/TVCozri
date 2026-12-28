@@ -7,17 +7,10 @@ export const BlogService = {
     return response.data;
   },
 
- 
-
-async create(blogData: FormData) {
-  try {
+  async create(blogData: FormData) {
     const response = await api.post("/blogs", blogData);
     return response.data;
-  } catch (error: any) {
-    console.error("Erreur API :", error.response?.data || error.message);
-    throw error;
-  }
-},
+  },
 
   async getById(id: number) {
     const response = await api.get(`/blogs/${id}`); // ← quotes + template

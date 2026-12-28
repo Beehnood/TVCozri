@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class TMDBController extends AbstractController
 {
     #[Route('/api/tmdb/{route}', name: 'api_tmdb_catalog', requirements: [
-        'route' => 'movie/(?:popular|top_rated|now_playing|[0-9]{1,10}(?:/videos)?)|tv/popular|genre/movie/list|discover/movie|search/movie',
+        'route' => 'movie/(?:popular|top_rated|now_playing|[0-9]{1,10}(?:/videos)?)|tv/(?:popular|[0-9]{1,10})|genre/movie/list|discover/movie|search/movie',
     ], methods: ['GET'])]
     public function catalog(
         string $route,
@@ -39,6 +39,11 @@ final class TMDBController extends AbstractController
                 'region' => $params->getString('region'),
             ]);
             return new JsonResponse($data);
+        } catch (\Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface $e) {
+            if ($e->getResponse()->getStatusCode() === 404) {
+                return new JsonResponse(['error' => 'Fiche introuvable.'], 404);
+            }
+            return new JsonResponse(['error' => 'Service TMDB indisponible.'], 502);
         } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface) {
             return new JsonResponse(['error' => 'Service TMDB indisponible.'], 502);
         }

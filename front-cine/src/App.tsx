@@ -1,5 +1,8 @@
-import { Navigate, Routes, Route } from "react-router-dom";
+import { Link, Routes, Route } from "react-router-dom";
 import "./index.css";
+import { PageContext, useRoutePage } from "./seo";
+import { CatalogGrid } from "./pages/CatalogGrid";
+import Breadcrumbs from "./components/Breadcrumbs";
 
 import { AuthProvider } from "./contexts/AuthContext";
 import { ExitProvider } from "./contexts/ExitContext";
@@ -26,28 +29,29 @@ import BlogPage from "./components/Blogs/BlogPage";
 import EditBlogPage from "./components/Blogs/EditBlogPage";
 
 function App() {
+  const page = useRoutePage();
   return (
     <AuthProvider>
+      <PageContext.Provider value={page}>
       <div className="app-background flex min-h-screen flex-col text-black">
+        {page && page.status !== 200 ? (
+          <main className="p-12 text-center text-white">
+            <h1 className="text-3xl">{page.name}</h1>
+            <p>{page.description}</p><Link to="/">Retour à l’accueil</Link>
+          </main>
+        ) : <>
         <Routes>
           {/* Pages publiques */}
           <Route path="/" element={<Home />} />
-          <Route path="/register" element={<Register_page />} />
-          <Route path="/login" element={<Login_page />} />
-          <Route path="/logout" element={<Logout />} />
-          <Route path="/contact" element={<ContactPage />} />
-
-          {/* Compatibilité anciennes URLs */}
-          <Route path="/Register" element={<Navigate to="/register" replace />} />
-          <Route path="/Login" element={<Navigate to="/login" replace />} />
-          <Route path="/BlogList" element={<Navigate to="/blogs" replace />} />
-          <Route path="/blogList" element={<Navigate to="/blogs" replace />} />
-          <Route path="/createBlog_page" element={<Navigate to="/create-blog" replace />} />
+          <Route path="/register" element={<><h1 className="sr-only">Inscription à TVCozri</h1><Register_page /></>} />
+          <Route path="/login" element={<><h1 className="sr-only">Connexion à TVCozri</h1><Login_page /></>} />
+          <Route path="/logout" element={<><h1 className="sr-only">Déconnexion</h1><Logout /></>} />
+          <Route path="/contact" element={<><Breadcrumbs /><h1 className="sr-only">Contacter TVCozri</h1><ContactPage standalone /></>} />
 
           {/* Blogs */}
           <Route path="/blogs" element={<BlogsList_page />} />
-          <Route path="/blog/:id" element={<BlogPage />} />
-          <Route path="/editBlog/:id" element={<EditBlogPage />} />
+          <Route path="/blog/:slug" element={<><Breadcrumbs /><BlogPage /></>} />
+          <Route path="/edit-blog/:id" element={<PrivateRoute><EditBlogPage /></PrivateRoute>} />
 
           <Route
             path="/create-blog"
@@ -60,24 +64,10 @@ function App() {
 
           {/* Films */}
           <Route path="/films" element={<Film_page />} />
-          {/* Compatibilité ancienne URL */}
-          {/* <Route
-            path="/Film_page"
-            element={
-              <PrivateRoute>
-                <Film_page />
-              </PrivateRoute>
-            }
-          /> */}
-
-          <Route
-            path="/film/:id"
-            element={
-              <PrivateRoute>
-                <FilmProduit_page />
-              </PrivateRoute>
-            }
-          />
+          <Route path="/film/:slug" element={<FilmProduit_page />} />
+          <Route path="/serie/:slug" element={<FilmProduit_page />} />
+          <Route path="/liste/:slug" element={<CatalogGrid />} />
+          <Route path="/series" element={<CatalogGrid />} />
 
           {/* Collection */}
           <Route path="/collection" element={<Collection />} />
@@ -94,24 +84,12 @@ function App() {
             }
           />
 
-          {/* Compatibilité ancienne URL */}
-          <Route
-            path="/UserProfile"
-            element={
-              <PrivateRoute>
-                <ExitProvider>
-                  <UserProfile />
-                </ExitProvider>
-              </PrivateRoute>
-            }
-          />
-
           {/* Randomizer */}
           <Route
             path="/randomizer"
             element={
               <PrivateRoute>
-                <Randomizer />
+                <><h1 className="sr-only">Tirage de film</h1><Randomizer /></>
               </PrivateRoute>
             }
           />
@@ -121,12 +99,13 @@ function App() {
             path="*"
             element={
               <div className="mt-20 text-center text-yellow-400">
-                Page not found
+                <h1>Page introuvable</h1>
               </div>
             }
           />
-        </Routes>
+        </Routes></>}
       </div>
+    </PageContext.Provider>
     </AuthProvider>
   );
 }

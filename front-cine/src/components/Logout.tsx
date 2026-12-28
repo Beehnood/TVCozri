@@ -9,7 +9,7 @@ const Logout = () => {
   useEffect(() => {
     logout(); 
     navigate("/login"); // redirection
-  }, []);
+  }, [logout, navigate]);
 
   return null;
 };

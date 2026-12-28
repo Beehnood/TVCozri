@@ -1,10 +1,12 @@
+import { useNavigate } from "react-router-dom";
 // src/components/ContactModal.tsx  (ou Contact.tsx si tu préfères garder ce nom)
 
 import { useState, useEffect } from "react";
 import { Mail, Phone, X, Send } from "lucide-react";
 
-export default function ContactModal() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function ContactModal({standalone = false}: {standalone?: boolean}) {
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(standalone);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
   // Pour permettre l'ouverture depuis le footer ou ailleurs via événement
@@ -18,6 +20,7 @@ export default function ContactModal() {
   }, []);
 
   const handleClose = () => {
+    if (standalone) navigate("/");
     setIsOpen(false);
     // reset après fermeture
     setTimeout(() => setFormStatus("idle"), 300);

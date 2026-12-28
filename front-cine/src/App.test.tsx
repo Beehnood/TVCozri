@@ -17,10 +17,10 @@ vi.mock('./service/Http-service', () => ({
 describe('App', () => {
   it('renders without crashing', async () => {
     localStorage.clear()
-    global.fetch = vi.fn(() =>
+    global.fetch = vi.fn((url: string) =>
       Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ results: [] }),
+        json: () => Promise.resolve(url.includes("/seo?") ? {status:200, path:"/", title:"TVCozri", name:"TVCozri", schema:[], crumbs:[], index:true, url:"https://tvcozri.watercode.dev/"} : { results: [] }),
       })
     ) as unknown as typeof fetch
 
