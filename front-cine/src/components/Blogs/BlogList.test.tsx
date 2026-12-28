@@ -21,7 +21,7 @@ describe("BlogList", () => {
     expect(screen.getByText("Chargement...")).toBeInTheDocument();
     const headings = await screen.findAllByRole("heading", { level: 2 });
     expect(headings.map((heading) => heading.textContent)).toEqual(["Récent", "Ancien"]);
-    expect(screen.getByAltText("Ancien")).toHaveAttribute("src", expect.stringContaining("old.jpg"));
+    expect(screen.getByAltText("Illustration de l’article Ancien")).toHaveAttribute("src", expect.stringContaining("old.jpg"));
     expect(screen.getByText("Télécharger")).toHaveAttribute("href", expect.stringContaining("new.mp4"));
   });
 

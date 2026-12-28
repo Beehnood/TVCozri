@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useDraw } from "../service/useDraw";
 import { FilmIcon, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { detailPath } from "../seo";
+import { Link } from "react-router-dom";
 const PROVIDERS = [
   { id: 8, name: "Netflix" },
   { id: 9, name: "Prime Video" },
@@ -14,7 +15,6 @@ export default function Randomizer() {
   const [selectedProviders, setSelectedProviders] = useState<number[]>([]);
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const navigate = useNavigate();
   const assetBaseUrl = import.meta.env.BASE_URL;
 
   const handleOpen = () => setIsOpen(true);
@@ -32,7 +32,7 @@ export default function Randomizer() {
     <>
       <button type="button" onClick={handleOpen} aria-label="Ouvrir le randomizer">
         <img
-          className="w-8 h-6"
+          width={100} height={65} className="w-8 h-6"
           src={`${assetBaseUrl}randomize.png`}
           alt=""
         />
@@ -83,22 +83,18 @@ export default function Randomizer() {
               )}
               <div className="max-w-48 mx-auto">
                 {movie ? (
-                    <button
-                      type="button"
-                      disabled={loading}
+                    <Link
+                      to={detailPath("film", movie.id, movie.title)}
                       aria-label={`Choisir ${movie.title}`}
-                      onClick={() => {
-                        handleClose();
-                        navigate(`/film/${movie.id}`);
-                      }}
-                      className="min-w-0 text-center rounded-xl transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400 disabled:cursor-wait"
+                      onClick={event => loading ? event.preventDefault() : handleClose()}
+                      className="block min-w-0 text-center rounded-xl transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400 disabled:cursor-wait"
                     >
                       {movie.poster_path ? (
-                        <img
+                        <img width={200} height={300} loading="lazy"
                           src={movie.poster_path.startsWith("https://")
                             ? movie.poster_path
                             : `https://image.tmdb.org/t/p/w200/${movie.poster_path.replace(/^\//, "")}`}
-                          alt={movie.title}
+                          alt={"Affiche de " + movie.title}
                           className="aspect-[2/3] w-full object-cover rounded-lg shadow-lg mb-2 border-2 border-yellow-500/30"
                         />
                       ) : (
@@ -107,7 +103,7 @@ export default function Randomizer() {
                         </div>
                       )}
                       <h3 className="text-sm sm:text-lg font-semibold text-white break-words">{movie.title}</h3>
-                    </button>
+                    </Link>
                   ) : (
                     <div
                       aria-label="Emplacement film"

@@ -1,3 +1,4 @@
+import Breadcrumbs from "../components/Breadcrumbs";
 // MainLayout.tsx
 import type { ReactNode } from 'react';
 import { Navbar } from '../components/Navbar';
@@ -13,6 +14,7 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     <div className="flex min-h-screen flex-col text-white">
       <ToastContainer />
       <Navbar />
+      <Breadcrumbs />
       <main className="flex-grow">{children}</main>
       <Footer />
     </div>

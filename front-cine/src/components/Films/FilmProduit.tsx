@@ -1,50 +1,24 @@
-import { CATALOG_URL } from "../../config";
-import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { usePage } from "../../seo";
 
 export const FilmProduit = () => {
-  const { id } = useParams<{ id: string }>();
-  const [film, setFilm] = useState<any>(null);
-  const [providers, setProviders] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const film = usePage()?.media;
+  if (!film) return <h1 className="text-center text-white">Chargement de la fiche…</h1>;
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    const fetchFilm = async () => {
-      try {
-        const res = await fetch(`${CATALOG_URL}/movie/${id}?language=fr-FR`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (!active) return;
-        setFilm(data);
-        const availability = data["watch/providers"] ?? data.watch?.providers;
-        setProviders(availability?.results?.FR?.flatrate ?? []);
-      } catch {
-        if (active) setFilm(null);
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    fetchFilm();
-    return () => { active = false; };
-  }, [id]);
-
-  if (loading || !film) return <div className="min-h-screen bg-black/35 text-white flex items-center justify-center">{loading ? "Chargement..." : "Fiche du film indisponible."}</div>;
-
-  const year = new Date(film.release_date).getFullYear();
-  const duration = `${Math.floor(film.runtime / 60)}h ${film.runtime % 60}min`;
-  const genres = film.genres.map((g: any) => g.name).join(" / ");
+  const year = film.release_date.slice(0, 4);
+  const duration = film.seasons ? film.seasons + (film.seasons === 1 ? " saison" : " saisons")
+    : film.runtime ? Math.floor(film.runtime / 60) + "h " + film.runtime % 60 + "min" : "";
+  const genres = film.genres.join(" / ");
+  const { providers } = film;
 
   return (
     <div className="min-h-screen bg-black/35 text-white">
       {/* HERO avec backdrop + overlay texte */}
       <div className="relative min-h-screen">
-        <img
-          src={`https://image.tmdb.org/t/p/original${film.backdrop_path}`}
-          alt={film.title}
+        {film.backdrop_path && <img width={1280} height={720} loading="eager" fetchPriority="high"
+          src={film.hero}
+          alt={"Illustration de " + film.title}
           className="absolute inset-0 h-full w-full object-cover"
-        />
+        />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#242424] via-[#242424]/70 to-transparent" />
 
         <div className="relative z-10 flex min-h-screen flex-col justify-end px-4 pb-10 pt-32 sm:px-8 md:px-16 md:pb-20">
@@ -56,9 +30,10 @@ export const FilmProduit = () => {
             <span>{year}</span>
             <span>{duration}</span>
             <span>{genres}</span>
-            <span className="text-yellow-400 flex items-center gap-2">
-              {film.vote_average.toFixed(1)} ★
-            </span>
+            {film.rating && <span className="text-yellow-400 flex items-center gap-2">
+              {film.rating.ratingValue.toFixed(1)} ★ · {film.rating.ratingCount} votes TMDB
+            </span>}
+            {film.directors.length > 0 && <span>Réalisation : {film.directors.join(", ")}</span>}
           </div>
 
           {/* Boutons actions */}
@@ -84,11 +59,11 @@ export const FilmProduit = () => {
           {/* Où regarder */}
           {providers.length > 0 && (
             <div className="mt-8 w-full rounded-2xl bg-[#242424] p-4 sm:p-6 md:absolute md:right-8 md:top-1/2 md:mt-0 md:w-80 md:-translate-y-1/2">
-              <h3 className="text-xl font-bold mb-6 underline">Où regarder</h3>
-              {providers.map((p: any) => (
+              <h2 className="text-xl font-bold mb-6 underline">Où regarder</h2>
+              {providers.map((p) => (
                 <div key={p.provider_id} className="flex items-center justify-between gap-4 mb-5">
                   <div className="flex items-center gap-4">
-                    <img
+                    <img width={48} height={48} loading="lazy"
                       src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
                       alt={p.provider_name}
                       className="w-12 h-12 rounded-lg"
@@ -109,17 +84,13 @@ export const FilmProduit = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 bg-black/35">
         <h2 className="text-2xl sm:text-3xl font-bold mb-8">Distribution</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {(film.credits?.cast ?? []).slice(0, 5).map((actor: any) => (
+          {film.cast.slice(0, 5).map((actor) => (
             <div key={actor.id} className="text-center">
-              <img
-                src={
-                  actor.profile_path
-                    ? `https://image.tmdb.org/t/p/w185${actor.profile_path}`
-                    : "/placeholder.jpg"
-                }
-                alt={actor.name}
+              {actor.profile_path && <img width={185} height={278} loading="lazy"
+                src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
+                alt={"Portrait de " + actor.name}
                 className="w-full rounded-xl mb-3 object-cover aspect-[2/3]"
-              />
+              />}
               <p className="font-semibold">{actor.name}</p>
               <p className="text-gray-400 text-sm">{actor.character}</p>
             </div>

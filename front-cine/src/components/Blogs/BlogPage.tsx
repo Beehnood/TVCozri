@@ -1,21 +1,13 @@
-import { useAuth } from "../../contexts/AuthContext";
+import { useState, useEffect } from "react";
 import { api } from "../../service/Http-service";
-import React, { useState, useEffect } from "react";
+import { useAuth } from "../../contexts/AuthContext";
+import { usePage, type Page } from "../../seo";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Button from "../Buttons/Button";
 import { BlogService } from "../../service/BlogService";
 import { API_BASE_URL } from "../../config";
 
 const API_ORIGIN = API_BASE_URL.replace(/\/api$/, "");
-
-type BlogPost = {
-  id: number;
-  title: string;
-  content: string;
-  image?: string;
-  video?: string | null;
-  user: { id: number; username: string };
-};
 
 type TUser = {
   id: number;
@@ -24,29 +16,26 @@ type TUser = {
 
 function BlogPage() {
   const { user } = useAuth() as { user: TUser | null };
-  const { id } = useParams<{ id: string }>();
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [blog, setBlog] = useState<BlogPost | null>(null);
+  const page = usePage();
+  const { id } = useParams();
+  const [article,setArticle] = useState<Page["article"] | null>();
+  useEffect(() => {
+    if (!id || page) return;
+    let active = true;
+    api.get("/blogs/"+id).then(res => { if (active) setArticle(res.data); })
+      .catch(() => { if (active) setArticle(null); });
+    return () => { active = false; };
+  },[id,page]);
+  const blog = page?.article ?? article;
   const navigate = useNavigate();
-
-  const fetchBlog = async () => {
-    try {
-      const response = await api.get(`/blogs/${id}`);
-      setBlog(response.data);
-    } catch (err) {
-      console.error("❌ error:", err);
-      setError("Échec de la récupération du blog");
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (blog === null) return <h1>Échec de la récupération du blog</h1>;
+  if (!blog) return <h1 className="text-center text-white">Chargement de l’article…</h1>;
 
   const handleDelete = async () => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer cet article ?"))
       return;
     try {
-      await BlogService.deleteById(Number(id));
+      await BlogService.deleteById(blog.id);
       alert("Article supprimé avec succès");
       navigate("/blogs");
     } catch (err) {
@@ -54,22 +43,6 @@ function BlogPage() {
       alert("Échec de la suppression de l'article");
     }
   };
-
-  useEffect(() => {
-    if (id) fetchBlog();
-  }, [id]);
-
-  if (loading) {
-    return <p className="text-center text-white">Chargement...</p>;
-  }
-
-  if (error) {
-    return <p className="text-center text-red-600">{error}</p>;
-  }
-
-  if (!blog) {
-    return <p className="text-center text-yellow-400">Aucun article trouvé.</p>;
-  }
 
   return (
     <section className="bg-black/35 w-full min-h-screen p-4 sm:p-8">
@@ -81,9 +54,9 @@ function BlogPage() {
 
         {blog.image && (
           <div className="w-full text-black mb-6">
-            <img
+            <img width={1200} height={630} loading="eager" fetchPriority="high"
               src={`${API_ORIGIN}/uploads/blogs/${blog?.image}`}
-              alt={blog?.title}
+              alt={"Illustration de l’article " + blog.title}
               className="w-full max-h-96 object-cover rounded-lg mb-4"
             />
           </div>
@@ -112,11 +85,10 @@ function BlogPage() {
           </div>
         )}
          <p className="font-light bg-amber-400 text-black mb-6 p-3">{blog?.content}</p>
-         {user && user.id === blog.user.id && (
+         {user && blog.user?.id && user.id === blog.user.id && (
         
         <div className="flex flex-col gap-4 mt-6 sm:flex-row">
-          <Link to={`/editBlog/${blog.id}`}>
-            <Button variant="warning">Modifier</Button>
+          <Link className="rounded-full bg-[#FFDE07] text-black py-1 px-6 m-1" to={`/edit-blog/${blog.id}`}>Modifier
           </Link>
           <Button onClick={handleDelete} variant="danger">
             Supprimer

@@ -21,7 +21,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film, baseUrl, placeholderUrl }) =>
   return (
     <div className="bg-beige-200 rounded-lg shadow-xl overflow-hidden w-56 h-80 sm:w-64 sm:h-96">
       {imageUrl ? (
-        <img
+        <img width={500} height={750} loading="lazy"
           src={imageUrl}
           alt={film.title}
           className="w-full h-full object-cover"

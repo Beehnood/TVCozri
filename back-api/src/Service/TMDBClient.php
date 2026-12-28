@@ -50,7 +50,7 @@ class TMDBClient
             if (($params['language'] ?? '') === 'en-US') {
                 $query['language'] = 'en-US';
             }
-        } elseif (preg_match('~^movie/[0-9]+$~D', $route)) {
+        } elseif (preg_match('~^(?:movie|tv)/[0-9]+$~D', $route)) {
             $query['append_to_response'] = 'credits,watch/providers';
         } elseif (!in_array($route, ['movie/now_playing', 'movie/top_rated', 'tv/popular'], true)) {
             throw new \InvalidArgumentException('Unsupported catalog request.');

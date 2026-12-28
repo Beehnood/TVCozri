@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useState, useEffect } from "react";
 import { BlogService } from "../../service/BlogService";
 import { useNavigate } from "react-router-dom";
@@ -22,8 +23,8 @@ export const CreateBlog = () => {
     imageFile: null as File | null,
     video: null as File | null,
   });
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [, setBlogs] = useState<BlogPost[]>([]);
+  const [, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
@@ -100,10 +101,11 @@ export const CreateBlog = () => {
 
       alert("Blog post created successfully!");
       navigate("/blogs");
-    } catch (err: any) {
+    } catch (err) {
+      const data = axios.isAxiosError(err) ? err.response?.data : null;
       setError(
-        err.response?.data?.error ||
-        err.response?.data?.message ||
+        data?.error ||
+        data?.message ||
         "Failed to create post"
       );
     }
@@ -112,9 +114,9 @@ export const CreateBlog = () => {
   return (
     <div className="min-h-screen bg-black/35 py-8 text-black w-full">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl text-orange-100 text-center font-bold mb-8">
+        <h1 className="text-2xl text-orange-100 text-center font-bold mb-8">
           Create New Post
-        </h2>
+        </h1>
         {error && (
           <p className="mb-4 rounded bg-red-100 px-4 py-3 text-red-700">
             {error}
@@ -170,7 +172,7 @@ export const CreateBlog = () => {
             {formData.image && (
               <img
                 src={formData.image}
-                alt="Preview"
+                width={160} height={160} alt="Aperçu de l’illustration"
                 className="mt-4 w-40 h-40 object-cover rounded"
               />
             )}

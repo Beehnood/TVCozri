@@ -1,7 +1,6 @@
 import { BlogService } from "../../service/BlogService";
 import React, { useEffect, useState } from "react";
-import ButtonRouge from "../Buttons/ButtonRouge";
-import Button from "../Buttons/Button";
+import { detailPath } from "../../seo";
 import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
 
@@ -20,7 +19,6 @@ interface BlogListProps {
 export default function BlogList() {
   const [posts, setPosts] = useState<BlogListProps[]>([]);
   const [loading, setLoading] = useState(true);
-  const [navigate, setNavigate] = useState(false);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -37,7 +35,7 @@ export default function BlogList() {
   }, []);
 
   if (loading) {
-    return <div className="text-center py-8">Chargement...</div>;
+    return <h1 className="text-center py-8"><span className="sr-only">Le journal de TVCozri</span><span>Chargement...</span></h1>;
   }
 
   return (
@@ -47,11 +45,9 @@ export default function BlogList() {
           Les derniers articles de blogs
         </h1>
 
-        <Link to="/create-blog">
-          <button className="bg-[#8B0000] text-white tracking-wider w-28 text-md px-4 rounded-full hover:bg-blue-800 transition-colors">
+        <Link to="/create-blog" className="bg-[#8B0000] text-white tracking-wider w-28 text-md px-4 rounded-full hover:bg-blue-800 transition-colors">
             Créer Un Blog
-          </button>
-        </Link>
+          </Link>
       </div>
 
       <div className="space-y-4 w-full max-w-4xl mx-auto">
@@ -73,18 +69,18 @@ export default function BlogList() {
                   {post.content}
                 </p>
                 <Link
-                  className="mt-auto"
-                  to={`/blog/${post.id}`}
+                  className="mt-auto w-fit rounded-full bg-[#8B0000] text-white py-1 px-6 m-1"
+                  to={detailPath("blog",post.id,post.title)}
                 >
-                  <Button variant="danger">En Savoir Plus</Button>
+                  En savoir plus<span className="sr-only"> sur {post.title}</span>
                 </Link>
               </div>
 
               <div className="w-full sm:w-52">
                 {post.image && (
-                  <img
+                  <img width={500} height={360} loading="lazy"
                     src={`${API_ORIGIN}/uploads/blogs/${post.image}`}
-                    alt={post.title}
+                    alt={"Illustration de l’article " + post.title}
                     className="w-full h-48 object-cover rounded-lg mb-4"
                   />
                 )}

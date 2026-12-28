@@ -12,16 +12,9 @@ vi.mock("../service/Http-service", () => ({
 
 const mockedApiGet = vi.mocked(api.get);
 
-const mockedNavigate = vi.fn();
-vi.mock("react-router-dom", async () => ({
-  ...(await vi.importActual("react-router-dom") as object),
-  useNavigate: () => mockedNavigate,
-}));
-
 describe("Randomizer", () => {
   beforeEach(() => {
     mockedApiGet.mockReset();
-    mockedNavigate.mockReset();
   });
 
   it("affiche le bouton Randomizer", () => {
@@ -44,7 +37,7 @@ describe("Randomizer", () => {
     fireEvent.click(screen.getByRole("button", { name: /lancer le tirage/i }));
 
     expect(await screen.findByText("Inception")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Choisir / })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /^Choisir / })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: /lancer le tirage/i }));
     expect(await screen.findByText("Interstellar")).toBeInTheDocument();
@@ -52,14 +45,15 @@ describe("Randomizer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /lancer le tirage/i }));
     expect(await screen.findByText("Tenet")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Choisir / })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /^Choisir / })).toHaveLength(1);
     const completedButton = screen.getByRole("button", { name: /lancer le tirage/i });
     expect(completedButton).toBeDisabled();
     fireEvent.click(completedButton);
     expect(screen.getByText("Affiche indisponible")).toBeInTheDocument();
     expect(mockedApiGet).toHaveBeenCalledTimes(3);
-    fireEvent.click(screen.getByRole("button", { name: "Choisir Tenet" }));
-    expect(mockedNavigate).toHaveBeenCalledWith("/film/789");
+    const link = screen.getByRole("link", { name: "Choisir Tenet" });
+    expect(link).toHaveAttribute("href", "/film/789-tenet");
+    fireEvent.click(link);
     expect(screen.queryByText(/lancer le tirage/i)).not.toBeInTheDocument();
   });
 

@@ -1,6 +1,6 @@
 import { Swiper, SwiperSlide } from 'swiper/react';
 
-export default () => {
+export default function SampleSwiper() {
   return (
     <Swiper
       spaceBetween={16}

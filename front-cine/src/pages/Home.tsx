@@ -1,3 +1,4 @@
+import { detailPath } from "../seo";
 import { useDraw } from "../service/useDraw";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -115,8 +116,6 @@ function Shelf({
   series?: boolean;
 }) {
   const row = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, select] = useState<Movie>();
   function scroll(direction: number) {
     const el = row.current;
     if (el)
@@ -143,7 +142,8 @@ function Shelf({
                     <img
                       loading="lazy"
                       src={image + "w342" + m.poster_path}
-                      alt=""
+                      width={342} height={513}
+                      alt={"Affiche de " + (m.title || m.name)}
                     />
                   ) : (
                     <Film />
@@ -151,18 +151,8 @@ function Shelf({
                   <span>{m.title || m.name}</span>
                 </>
               );
-              return series ? (
-                <button
-                  key={m.id}
-                  onClick={() => {
-                    select(m);
-                    dialog.current?.showModal();
-                  }}
-                >
-                  {content}
-                </button>
-              ) : (
-                <Link key={m.id} to={"/film/" + m.id}>
+              return (
+                <Link key={m.id} to={detailPath(series ? "serie" : "film",m.id,m.title || m.name)}>
                   {content}
                 </Link>
               );
@@ -181,15 +171,7 @@ function Shelf({
             ))}
         </>
       )}
-      {series && (
-        <dialog ref={dialog}>
-          <button aria-label="Fermer" onClick={() => dialog.current?.close()}>
-            <X />
-          </button>
-          <h2>{selected?.name}</h2>
-          {selected?.overview || "Résumé indisponible."}
-        </dialog>
-      )}
+
     </section>
   );
 }
@@ -272,6 +254,7 @@ function Hero({
       {current ? (
         <>
           <iframe
+            loading="eager"
             key={current.key}
             title={"Bande-annonce de " + current.movie.title}
             src={
@@ -292,14 +275,14 @@ function Hero({
             >
               <ChevronLeft />
             </button>
-            <h1 aria-live="polite">
+            <h2 aria-live="polite">
               <small>
                 Bande-annonce · {index + 1} / {slides.length}
               </small>
-              <Link to={"/film/" + current.movie.id}>
+              <Link to={detailPath("film",current.movie.id,current.movie.title)}>
                 {current.movie.title}
               </Link>
-            </h1>
+            </h2>
             <a
               href={"https://www.youtube.com/watch?v=" + current.key}
               target="_blank"
@@ -352,10 +335,10 @@ function Journal() {
         {samples.map((title, i) => {
           const post = posts[i];
           return (
-            <Link key={i} to={post ? "/blog/" + post.id : "/blogs"}>
+            <Link key={i} to={post ? detailPath("blog",post.id,post.title) : "/blogs"}>
               {post?.image ? (
                 <img
-                  alt=""
+                  alt={"Illustration de " + post.title} width={600} height={400}
                   loading="lazy"
                   src={API_ORIGIN + "/uploads/blogs/" + post.image}
                 />
@@ -375,7 +358,18 @@ function Journal() {
 export function Home() {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
-  const [query, search] = useState("");
+  const [query, search] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get("q") || params.get("query") || params.get("search") || params.get("recherche") || "";
+  });
+  useEffect(() => {
+    if (!query.trim()) return;
+    const tag = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!tag) return;
+    const previous = tag.content;
+    tag.content = "noindex, nofollow";
+    return () => { tag.content = previous; };
+  }, [query]);
   const [filters, filter] = useState(["", "", ""]);
   const [mode, show] = useState("");
   const now = useCatalog("movie/now_playing?region=FR");
@@ -418,7 +412,7 @@ export function Home() {
             src={
               import.meta.env.BASE_URL + "Refined TVCozri Logo on Black-1.png"
             }
-            alt="TVCozri"
+            alt="TVCozri" width={1671} height={941} loading="eager"
           />
         </Link>
         <nav>
@@ -427,14 +421,7 @@ export function Home() {
           </Link>
           <Link to="/collection">Collection</Link>
           <Link to="/films">Films</Link>
-          <button
-            onClick={() => {
-              reset("tv/popular");
-              reveal();
-            }}
-          >
-            Séries
-          </button>
+          <Link to="/series">Séries</Link>
         </nav>
         <div>
           {token ? (
@@ -453,6 +440,7 @@ export function Home() {
         </div>
       </header>
       <main>
+        <h1 className="sr-only">TVCozri – Films, séries et communauté cinéphile</h1>
         <Hero movies={now.items} loading={now.loading} error={now.error} />
         <div id="discovery">
           <input
@@ -599,8 +587,8 @@ function Randomizing({ connected, candidates, loading, failed }: {
         {!connected ? (
           <Link to="/login">Se connecter pour tirer un film</Link>
         ) : movie ? (
-          <Link to={"/film/" + movie.id}>
-            {movie.poster_path && <img alt="" src={movie.poster_path} />}
+          <Link to={detailPath("film",movie.id,movie.title)}>
+            {movie.poster_path && <img width={200} height={300} alt={"Affiche de " + movie.title} src={movie.poster_path} />}
             <span>{movie.title}</span>
           </Link>
         ) : candidates.length ? (

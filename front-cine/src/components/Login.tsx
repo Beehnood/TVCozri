@@ -74,7 +74,7 @@ const Login = ({ isPage = false }: LoginProps) => {
       localStorage.setItem("token", data.token);
 
       navigate("/"); // Redirection après connexion
-    } catch (err: any) {
+    } catch (err) {
       if (err instanceof TypeError) {
         setError(
           "Impossible de joindre le serveur de connexion. En local, lancez le backend Symfony sur http://localhost:8000. Sur GitHub Pages, configurez VITE_API_BASE_URL avec l’URL de votre API en ligne.",
@@ -83,7 +83,7 @@ const Login = ({ isPage = false }: LoginProps) => {
       }
 
       setError(
-        err.message ||
+        (err instanceof Error && err.message) ||
           "Impossible de se connecter. Vérifiez votre connexion puis réessayez.",
       );
     }

@@ -52,16 +52,6 @@ const textFields: Array<{
   { label: "Mot de passe", name: "password" },
 ];
 
-export const Register = ({ isPage = false, initialEmail = "" }: RegisterProps) => {
-  const navigate = useNavigate();
-
-  const [form, setForm] = useState<RegisterForm>({
-    email: initialEmail,
-    password: "",
-    username: "",
-    interests: ["", "", ""],
-  });
-
   const fallbackGenres = [
     { id: 28, name: "Action" },
     { id: 35, name: "Comédie" },
@@ -72,6 +62,17 @@ export const Register = ({ isPage = false, initialEmail = "" }: RegisterProps) =
     { id: 16, name: "Animation" },
     { id: 99, name: "Documentaire" },
   ];
+
+export const Register = ({ isPage = false, initialEmail = "" }: RegisterProps) => {
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState<RegisterForm>({
+    email: initialEmail,
+    password: "",
+    username: "",
+    interests: ["", "", ""],
+  });
+
 
   const [error, setError] = useState<string | null>(null);
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
@@ -152,7 +153,7 @@ export const Register = ({ isPage = false, initialEmail = "" }: RegisterProps) =
       }
 
       navigate("/login");
-    } catch (err: any) {
+    } catch (err) {
       if (err instanceof TypeError) {
         setError(
           "Impossible de joindre le serveur d’inscription. En local, lancez le backend Symfony sur http://localhost:8000. Sur GitHub Pages, configurez VITE_API_BASE_URL avec l’URL de votre API en ligne.",
@@ -161,7 +162,7 @@ export const Register = ({ isPage = false, initialEmail = "" }: RegisterProps) =
       }
 
       setError(
-        err.message ||
+        (err instanceof Error && err.message) ||
           "Impossible de créer le compte pour le moment. Vérifiez votre connexion puis réessayez.",
       );
     }

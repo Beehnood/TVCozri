@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  requestHandler: undefined as undefined | ((config: any) => any),
-  responseSuccess: undefined as undefined | ((response: any) => any),
-  responseError: undefined as undefined | ((error: any) => Promise<never>),
+  requestHandler: undefined as undefined | ((config: {headers: Record<string,string>}) => unknown),
+  responseSuccess: undefined as undefined | ((response: unknown) => unknown),
+  responseError: undefined as undefined | ((error: unknown) => Promise<never>),
   toastError: vi.fn(),
   fakeApi: {
     interceptors: {

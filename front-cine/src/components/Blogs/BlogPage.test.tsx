@@ -46,7 +46,7 @@ describe("BlogPage", () => {
 
     expect(await screen.findByRole("heading", { name: /Mon article/ })).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/blogs/12");
-    expect(screen.getByAltText("Mon article")).toBeInTheDocument();
+    expect(screen.getByAltText("Illustration de l’article Mon article")).toBeInTheDocument();
     expect(screen.getByText("Télécharger la vidéo")).toHaveAttribute("href", expect.stringContaining("movie.mp4"));
 
     fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));

@@ -8,3 +8,13 @@ framework:
         adapter: cache.adapter.redis
       doctrine.second_level_cache_pool:
         adapter: cache.adapter.redis
+
+      seo.cache:
+        adapter: cache.adapter.filesystem
+
+when@test:
+  framework:
+    cache:
+      pools:
+        seo.cache:
+          adapter: cache.adapter.array

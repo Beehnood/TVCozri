@@ -1,3 +1,6 @@
+parameters:
+  env(APP_PUBLIC_URL): 'https://tvcozri.watercode.dev'
+
 services:
   _defaults:
     autowire: true
@@ -15,3 +18,11 @@ services:
       $httpClient: '@Symfony\Contracts\HttpClient\HttpClientInterface'
       $tmdbApiKey: '%env(TMDB_API_KEY)%'
       $tmdbBaseUrl: '%env(TMDB_BASE_URL)%'
+
+  App\Service\SeoPages:
+    arguments:
+      $publicUrl: '%env(APP_PUBLIC_URL)%'
+
+  App\Controller\SeoEntryController:
+    arguments:
+      $projectDir: '%kernel.project_dir%'
